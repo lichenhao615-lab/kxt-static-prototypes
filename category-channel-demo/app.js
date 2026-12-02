@@ -214,7 +214,7 @@
 			const updated = store.updatedAt[(isProducts ? "p:" : "c:") + item.id] || SEED_TIME;
 			let html = '<tr data-row-id="' + item.id + '"' + (configurable ? "" : ' class="group-row"') + '><td class="code">' + item.id + "</td><td>" + treeCell(item, source) + "</td>";
 			if (!configurable) {
-				html += isProducts ? '<td class="muted">—</td><td class="muted">不适用</td><td>历史配置</td><td class="code">' + SEED_TIME + "</td><td>" + status(item) + '</td><td class="muted">一级分组</td>' : '<td class="muted">—</td><td class="muted">不适用</td><td>' + status(item) + '</td><td class="code">' + SEED_TIME + '</td><td class="muted">一级分组</td>';
+				html += isProducts ? '<td class="muted">—</td><td class="muted">不适用</td><td>历史配置</td><td class="code">' + SEED_TIME + "</td><td>" + status(item) + '</td><td></td>' : '<td class="muted">—</td><td class="muted">不适用</td><td>' + status(item) + '</td><td class="code">' + SEED_TIME + '</td><td></td>';
 				return html + "</tr>";
 			}
 			if (isProducts) {
@@ -225,11 +225,8 @@
 			}
 			return html + "</tr>";
 		}).join("") : '<tr><td colspan="' + (isProducts ? 8 : 7) + '" class="empty-state">' + icon("search-x") + '<div>暂无符合条件的数据</div><button class="text-btn" data-action="reset-filters" type="button">重置筛选条件</button></td></tr>';
-		const configurableItems = source.filter((item) => isSecondary(item, source));
-		const mappedCount = configurableItems.filter((item) => isProducts ? relationIds(item.id).length : relatedProductIds(item.id).length).length;
 		const resultCount = matchingSecondaryRows().length;
 		$("#total-count").textContent = "共 " + resultCount + " 条二级记录";
-		$("#mapping-count").textContent = "已关联 " + mappedCount + " / " + configurableItems.length + (isProducts ? " 个二级类目" : " 项二级渠道");
 		refreshIcons();
 	}
 
@@ -441,7 +438,7 @@
 			(record.added.length ? '<div class="history-diff"><span class="diff-added">新增关联</span>' + record.added.map((id) => '<span class="relation-tag">' + escapeHtml(channel(id).name) + " · " + id + "</span>").join("") + "</div>" : "") +
 			(record.removed.length ? '<div class="history-diff"><span class="diff-removed">解除关联</span>' + record.removed.map((id) => '<span class="relation-tag">' + escapeHtml(channel(id).name) + " · " + id + "</span>").join("") + "</div>" : "") + "</article>").join("");
 		else html += '<div class="ownership-empty">' + icon("history") + "<div>暂无本次演示中的变更记录</div></div>";
-		html += '</div><div class="notice info">' + icon("info") + "<span>历史关联不补造操作记录；从本次维护开始记录新增与解除操作。</span></div>";
+		html += '</div>';
 		$("#drawer-content").innerHTML = html;
 		$("#drawer-footer").innerHTML = '<button class="btn" id="drawer-cancel" type="button">关闭</button>';
 		$("#drawer-cancel").onclick = () => closeDrawer(true);

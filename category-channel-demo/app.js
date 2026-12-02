@@ -206,7 +206,7 @@
 		const rows = visibleRows();
 		$("#main-table").className = "data-table " + (isProducts ? "product-table" : "channel-table");
 		$("#table-head").innerHTML = "<tr>" +
-			(isProducts ? '<th style="width:73px">类目ID</th><th style="width:185px">类目名称</th><th style="width:230px">关联二级渠道</th><th style="width:90px">关联状态</th><th style="width:80px">更新人</th><th style="width:155px">更新时间</th><th style="width:70px">状态</th><th style="width:155px">操作</th>' :
+			(isProducts ? '<th style="width:73px">类目ID</th><th style="width:185px">类目名称</th><th style="width:230px">关联二级渠道</th><th style="width:90px">类目状态</th><th style="width:80px">更新人</th><th style="width:155px">更新时间</th><th style="width:90px">关联状态</th><th style="width:155px">操作</th>' :
 				'<th style="width:105px">渠道业务ID</th><th style="width:195px">渠道业务</th><th style="width:235px">关联产品类目</th><th style="width:100px">关联状态</th><th style="width:85px">业务状态</th><th style="width:155px">更新时间</th><th style="width:155px">操作</th>') + "</tr>";
 		$("#table-body").innerHTML = rows.length ? rows.map((item) => {
 			const configurable = isSecondary(item, source);
@@ -214,12 +214,12 @@
 			const updated = store.updatedAt[(isProducts ? "p:" : "c:") + item.id] || SEED_TIME;
 			let html = '<tr data-row-id="' + item.id + '"' + (configurable ? "" : ' class="group-row"') + '><td class="code">' + item.id + "</td><td>" + treeCell(item, source) + "</td>";
 			if (!configurable) {
-				html += isProducts ? '<td class="muted">—</td><td></td><td></td><td></td><td>' + status(item) + '</td><td></td>' : '<td class="muted">—</td><td></td><td>' + status(item) + '</td><td class="code">' + SEED_TIME + '</td><td></td>';
+				html += isProducts ? '<td class="muted">—</td><td>' + status(item) + '</td><td></td><td></td><td></td><td></td>' : '<td class="muted">—</td><td></td><td>' + status(item) + '</td><td class="code">' + SEED_TIME + '</td><td></td>';
 				return html + "</tr>";
 			}
 			if (isProducts) {
 				html += '<td><div class="relation-tags">' + (mapped.length ? mapped.slice(0, 2).map((id) => '<span class="relation-tag' + (channel(id).enabled ? "" : " disabled") + '" title="' + escapeHtml(channelPath(id)) + '">' + escapeHtml(channel(id).name) + (channel(id).enabled ? "" : " · 已禁用") + "</span>").join("") + '<span class="count-pill" title="共' + mapped.length + '项">' + mapped.length + "</span>" : '<span class="unmapped-text">暂无关联</span>') + "</div></td>";
-				html += '<td>' + (mapped.length ? '<span class="association-mark">已关联</span>' : '<span class="status unmapped">未关联</span>') + "</td><td>" + (store.updatedAt["p:" + item.id] ? "当前用户" : "历史配置") + "</td><td class=\"code\">" + updated + "</td><td>" + status(item) + '</td><td><div class="row-actions"><button type="button" class="text-btn" data-action="associate" data-id="' + item.id + '">' + (store.readonly || !item.enabled ? "查看关联" : "关联渠道") + '</button><button type="button" class="text-btn" data-action="history" data-id="' + item.id + '">查看记录</button></div></td>';
+				html += '<td>' + status(item) + "</td><td>" + (store.updatedAt["p:" + item.id] ? "当前用户" : "历史配置") + "</td><td class=\"code\">" + updated + "</td><td>" + (mapped.length ? '<span class="association-mark">已关联</span>' : '<span class="status unmapped">未关联</span>') + '</td><td><div class="row-actions"><button type="button" class="text-btn" data-action="associate" data-id="' + item.id + '">' + (store.readonly || !item.enabled ? "查看关联" : "关联渠道") + '</button><button type="button" class="text-btn" data-action="history" data-id="' + item.id + '">查看记录</button></div></td>';
 			} else {
 				html += "<td>" + (mapped.length ? '<div class="related-products"><div class="related-product-paths">' + mapped.map((id) => '<span title="类目ID：' + id + '">' + escapeHtml(productPath(id)) + "</span>").join("") + '</div><span class="count-pill" title="关联' + mapped.length + '个产品类目">' + mapped.length + "</span></div>" : '<span class="unmapped-text">未关联</span>') + "</td><td>" + (mapped.length ? '<span class="association-mark">已关联</span>' : '<span class="status unmapped">未关联</span>') + "</td><td>" + status(item) + '</td><td class="code">' + updated + '</td><td><div class="row-actions"><button class="text-btn" type="button" data-action="ownership" data-id="' + item.id + '">查看关联</button>' + (!store.readonly && item.enabled ? '<button class="text-btn" type="button" data-action="choose-target" data-id="' + item.id + '">去关联</button>' : "") + "</div></td>";
 			}
@@ -245,6 +245,13 @@
 		$("#page-context").hidden = isProducts;
 		$("#keyword").placeholder = isProducts ? "类目ID / 类目名称" : "渠道业务ID / 名称 / 关联类目";
 		$("#search-label").textContent = isProducts ? "类目ID或类目名称" : "渠道业务ID、名称或关联产品类目";
+		const statusLabel = isProducts ? "类目状态" : "状态";
+		$("#status-label").textContent = statusLabel;
+		$("#status-filter").setAttribute("aria-label", statusLabel);
+		$("#status-filter option").textContent = "全部" + statusLabel;
+		const associationField = $("#association-filter").closest("label"), statusField = $("#status-filter").closest("label");
+		if (isProducts) associationField.before(statusField);
+		else statusField.before(associationField);
 		resetFilters();
 	}
 
@@ -276,7 +283,7 @@
 		state.returnFocus = document.activeElement;
 		if (mode === "associate") {
 			const ids = relationIds(id);
-			state.drawer = { mode, id, original: new Set(ids), draft: new Set(ids), keyword: "", error: "", baseline: productFingerprint(id), baselineVersion: store.productVersions[id] || 0, conflict: false };
+			state.drawer = { mode, id, original: new Set(ids), draft: new Set(ids), keyword: "", expanded: new Set(CHANNELS.filter((item) => !item.parentId).map((item) => item.id)), error: "", baseline: productFingerprint(id), baselineVersion: store.productVersions[id] || 0, conflict: false };
 			if (autoSelect) {
 				const target = product(id), item = channel(autoSelect);
 				if (!candidateRule(target, item, state.drawer.draft).disabled) state.drawer.draft.add(autoSelect);
@@ -320,16 +327,27 @@
 		const drawer = state.drawer, target = product(drawer.id), readOnly = readonlyFor(target) || !targetEffectivelyEnabled(target);
 		$("#drawer-title").textContent = "关联渠道业务";
 		$("#drawer-subtitle").textContent = "";
-		const candidates = CHANNELS.filter((item) => isSecondary(item, CHANNELS) && (!drawer.keyword || [item.id, item.name, channelPath(item.id)].join(" ").toLowerCase().includes(drawer.keyword.toLowerCase())));
+		const keyword = drawer.keyword.trim().toLowerCase();
+		const matches = (item) => !keyword || [item.id, item.name, channelPath(item.id)].join(" ").toLowerCase().includes(keyword);
+		const groups = CHANNELS.filter((item) => !item.parentId).map((group) => ({
+			group, children: CHANNELS.filter((item) => item.parentId === group.id && isSecondary(item, CHANNELS) && matches(item))
+		})).filter(({ group, children }) => children.length || matches(group));
 		let html = '<div class="target-summary"><div class="summary-line"><span class="field-label">产品类目</span><span class="summary-name">' + escapeHtml(productPath(target.id)) + '</span><span class="level-label">二级类目</span></div><div class="summary-line"><span class="field-label">类目ID</span><span class="code">' + target.id + "</span></div></div>";
 		if (!storageAvailable) html += '<div class="notice warning">' + icon("triangle-alert") + "<span>浏览器存储不可用，请允许本地存储后保存。</span></div>";
 		if (readOnly) html += '<div class="notice info">' + icon("eye") + "<span>" + (store.readonly ? "当前为只读模式，可查看已保存的关联。" : "产品类目已禁用，仅可查看关联。") + "</span></div>";
 		if (drawer.error) html += '<div class="notice error" id="save-error" role="alert">' + icon("circle-alert") + "<span>" + escapeHtml(drawer.error) + "</span></div>";
-		html += '<div class="drawer-tools"><h3>选择二级渠道</h3><label class="input-wrap">' + icon("search") + '<input id="candidate-search" type="search" placeholder="二级渠道ID / 名称" aria-label="搜索渠道业务" value="' + escapeHtml(drawer.keyword) + '"></label></div><div class="candidate-wrap"><table class="candidate-table"><thead><tr><th class="candidate-check"></th><th class="candidate-code">渠道业务ID</th><th class="candidate-business">二级渠道</th><th class="candidate-state">状态</th></tr></thead><tbody>';
-		html += candidates.length ? candidates.map((item) => {
-			const rule = candidateRule(target, item, drawer.draft);
-			const checked = drawer.draft.has(item.id);
-			return '<tr class="candidate-row' + (checked ? " selected" : "") + (rule.disabled ? " blocked" : "") + '" data-candidate-row="' + item.id + '"><td class="candidate-check"><input type="checkbox" data-candidate="' + item.id + '" aria-label="选择 ' + item.id + " " + escapeHtml(item.name) + '"' + (checked ? " checked" : "") + (rule.disabled ? " disabled" : "") + ' title="' + escapeHtml(rule.reason) + '"></td><td class="code">' + item.id + '</td><td><div class="candidate-name">' + escapeHtml(item.name) + "</div>" + (item.parentId ? '<div class="candidate-context">上级：' + escapeHtml(channel(item.parentId).name) + " · " + item.parentId + "</div>" : "") + "</td><td>" + status(item) + "</td></tr>";
+		html += '<div class="drawer-tools"><h3>选择二级渠道</h3><label class="input-wrap">' + icon("search") + '<input id="candidate-search" type="search" placeholder="渠道业务ID / 名称" aria-label="搜索渠道业务" value="' + escapeHtml(drawer.keyword) + '"></label></div><div class="candidate-wrap"><table class="candidate-table"><thead><tr><th class="candidate-check"></th><th class="candidate-code">渠道业务ID</th><th class="candidate-business">渠道业务</th><th class="candidate-state">状态</th></tr></thead><tbody>';
+		html += groups.length ? groups.map(({ group, children }) => {
+			const expanded = drawer.expanded.has(group.id);
+			let groupHtml = '<tr class="candidate-group" data-candidate-group="' + group.id + '"><td></td><td class="code">' + group.id + '</td><td><div class="candidate-group-name">' +
+				(children.length ? '<button class="tree-toggle" type="button" data-toggle-candidate="' + group.id + '" aria-expanded="' + expanded + '" aria-label="' + (expanded ? "收起" : "展开") + escapeHtml(group.name) + '" title="' + (expanded ? "收起" : "展开") + escapeHtml(group.name) + '">' + icon(expanded ? "chevron-down" : "chevron-right") + '</button>' : '<span class="tree-spacer"></span>') +
+				'<span>' + escapeHtml(group.name) + '</span></div></td><td>' + status(group) + '</td></tr>';
+			if (expanded) groupHtml += children.map((item) => {
+				const rule = candidateRule(target, item, drawer.draft);
+				const checked = drawer.draft.has(item.id);
+				return '<tr class="candidate-row candidate-child' + (checked ? " selected" : "") + (rule.disabled ? " blocked" : "") + '" data-candidate-row="' + item.id + '"><td class="candidate-check"><input type="checkbox" data-candidate="' + item.id + '" aria-label="选择 ' + item.id + " " + escapeHtml(item.name) + '"' + (checked ? " checked" : "") + (rule.disabled ? " disabled" : "") + ' title="' + escapeHtml(rule.reason) + '"></td><td class="code">' + item.id + '</td><td><div class="candidate-name">' + escapeHtml(item.name) + '</div></td><td>' + status(item) + '</td></tr>';
+			}).join("");
+			return groupHtml;
 		}).join("") : '<tr><td class="empty-state" colspan="4">暂无符合条件的渠道业务</td></tr>';
 		html += '</tbody></table></div><div class="selected-strip"><div class="selected-title">已选 <span class="count-pill" id="selected-total">' + drawer.draft.size + '</span> 项</div><div class="selected-items">';
 		html += drawer.draft.size ? Array.from(drawer.draft).map((id) => {
@@ -343,11 +361,20 @@
 		if ($("#save-relations")) $("#save-relations").onclick = saveRelations;
 		$("#candidate-search").addEventListener("input", (event) => {
 			drawer.keyword = event.target.value;
+			drawer.expanded = new Set(CHANNELS.filter((item) => !item.parentId).map((item) => item.id));
 			const position = event.target.selectionStart;
 			renderDrawer();
 			const search = $("#candidate-search"); search.focus();
 			try { search.setSelectionRange(position, position); } catch (_) { /* search 输入在部分浏览器不支持选择范围。 */ }
 		});
+		$$("[data-toggle-candidate]").forEach((button) => button.addEventListener("click", () => {
+			const id = button.dataset.toggleCandidate;
+			if (drawer.expanded.has(id)) drawer.expanded.delete(id); else drawer.expanded.add(id);
+			const scroll = $("#drawer-content").scrollTop;
+			renderDrawer();
+			$("#drawer-content").scrollTop = scroll;
+			$('[data-toggle-candidate="' + id + '"]').focus({ preventScroll: true });
+		}));
 		$$("[data-candidate]").forEach((checkbox) => checkbox.addEventListener("change", () => {
 			const id = checkbox.dataset.candidate;
 			if (checkbox.checked) drawer.draft.add(id); else drawer.draft.delete(id);

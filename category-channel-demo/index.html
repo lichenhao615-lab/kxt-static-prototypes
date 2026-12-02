@@ -55,8 +55,8 @@
 				<div class="page-heading"><h1 id="page-title" class="page-title">类目渠道关联</h1><span class="muted" id="page-context" hidden></span></div>
 				<form id="filter-form" class="filters">
 					<label class="input-wrap search-field"><span class="sr-only" id="search-label">类目ID或类目名称</span><i data-lucide="search"></i><input id="keyword" aria-labelledby="search-label" type="search" placeholder="类目ID / 类目名称" autocomplete="off"></label>
+					<label><span id="status-label" class="sr-only">类目状态</span><select id="status-filter" aria-label="类目状态"><option value="">全部类目状态</option><option value="enabled">启用</option><option value="disabled">禁用</option></select></label>
 					<label><span class="sr-only">关联状态</span><select id="association-filter" aria-label="关联状态"><option value="">全部关联状态</option><option value="mapped">已关联</option><option value="unmapped">未关联</option></select></label>
-					<label><span class="sr-only">状态</span><select id="status-filter" aria-label="状态"><option value="">全部状态</option><option value="enabled">启用</option><option value="disabled">禁用</option></select></label>
 					<button class="btn primary" type="submit"><i data-lucide="search"></i>搜索</button>
 					<button id="reset-filters" class="btn" type="button"><i data-lucide="rotate-ccw"></i>重置</button>
 				</form>

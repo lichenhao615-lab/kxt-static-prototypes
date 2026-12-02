@@ -134,6 +134,9 @@ input[type=checkbox]:disabled{opacity:.5}
 .candidate-row.blocked{background:#fafbfc}
 .candidate-row.blocked .candidate-name{color:#94a0ab}
 .candidate-name{color:#25465d}
+.candidate-group{background:#fafcfc}
+.candidate-group-name{display:flex;align-items:center;gap:8px;min-height:24px;font-weight:500}
+.candidate-child .candidate-name{padding-left:31px}
 .candidate-context{font-size:11px;color:#8d9da9;line-height:19px}
 .selected-strip{margin-top:21px}
 .selected-title{display:flex;align-items:center;gap:7px;font-size:13px;margin-bottom:11px}

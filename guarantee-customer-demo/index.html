@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的保证金</title>
+  <link rel="preconnect" href="https://unpkg.com" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">G</span><span>我的保证金</span></div>
+      <nav id="navigation"></nav>
+      <div class="system-state"><span class="state-dot"></span>系统运行正常 <span>v2.8.1</span></div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuButton" aria-label="打开导航"><i data-lucide="menu"></i></button>
+        <div class="breadcrumb"><span>工作台</span><b>/</b><strong id="breadcrumbTitle">保证金总览</strong></div>
+        <div class="top-actions">
+          <button class="icon-button notification" title="通知"><i data-lucide="bell"></i></button>
+          <button class="help"><i data-lucide="circle-help"></i> 帮助中心</button>
+          <button class="avatar">林</button>
+        </div>
+      </header>
+      <main id="pageRoot"></main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="modal-backdrop" id="modalBackdrop">
+    <section class="modal" id="modalPanel" role="dialog" aria-modal="true">
+      <div class="modal-head"><h3 id="modalTitle">新建</h3><button class="icon-button" data-close-modal title="关闭"><i data-lucide="x"></i></button></div>
+      <div class="modal-body" id="modalBody">
+        <label>业务名称<input id="modalName" placeholder="请输入名称" /></label>
+        <label>备注<textarea placeholder="请输入备注信息"></textarea></label>
+      </div>
+      <div class="modal-actions"><button class="button secondary" data-close-modal>取消</button><button class="button primary" id="modalConfirm">确认提交</button></div>
+    </section>
+  </div>
+  <div class="sidebar-mask" id="sidebarMask"></div>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

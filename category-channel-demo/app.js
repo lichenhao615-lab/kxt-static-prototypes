@@ -214,7 +214,7 @@
 			const updated = store.updatedAt[(isProducts ? "p:" : "c:") + item.id] || SEED_TIME;
 			let html = '<tr data-row-id="' + item.id + '"' + (configurable ? "" : ' class="group-row"') + '><td class="code">' + item.id + "</td><td>" + treeCell(item, source) + "</td>";
 			if (!configurable) {
-				html += isProducts ? '<td class="muted">—</td><td></td><td>历史配置</td><td class="code">' + SEED_TIME + "</td><td>" + status(item) + '</td><td></td>' : '<td class="muted">—</td><td></td><td>' + status(item) + '</td><td class="code">' + SEED_TIME + '</td><td></td>';
+				html += isProducts ? '<td class="muted">—</td><td></td><td></td><td></td><td>' + status(item) + '</td><td></td>' : '<td class="muted">—</td><td></td><td>' + status(item) + '</td><td class="code">' + SEED_TIME + '</td><td></td>';
 				return html + "</tr>";
 			}
 			if (isProducts) {

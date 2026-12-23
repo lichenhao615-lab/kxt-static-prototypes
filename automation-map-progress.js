@@ -1,7 +1,7 @@
 (() => {
 	if (window.parent !== window) document.documentElement.classList.add("embedded");
 
-	// 九月依据已归档明细，十月依据用户确认的通晒截图；缺失项不补零。
+	// 九月、十月、十一月自动化率快照；缺失项不补零。
 	const snapshots = {
 		"2026-09": {
 			"vat:ES": [15, 22],
@@ -15,9 +15,19 @@
 			"epr:FR:包装法": [4, 7],
 			"epr:DE:WEEE": [5, 17],
 			"epr:DE:电池法": [6, 12]
+		},
+		"2026-11": {
+			"vat:DE": [11, 12],
+			"vat:FR": [2, 5],
+			"vat:ES": [18, 27],
+			"epr:ES:包装法": [14, 17],
+			"epr:FR:包装法": [4, 7],
+			"epr:DE:WEEE": [5, 17],
+			"epr:DE:电池法": [6, 12]
 		}
 	};
-	const baselineMonth = new URLSearchParams(window.location.search).get("period") === "current" ? "2026-10" : "2026-09";
+	const selectedMonth = new URLSearchParams(window.location.search).get("period");
+	const baselineMonth = selectedMonth === "current" || selectedMonth === "2026-11" ? "2026-10" : "2026-09";
 	const baselineLabel = baselineMonth === "2026-10" ? "10月" : "9月";
 
 	// 用明确的灰、灰绿、浅绿、绿、深绿锚点拉开不同完成度的视觉差异。

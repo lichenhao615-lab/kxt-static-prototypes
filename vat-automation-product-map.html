@@ -612,7 +612,7 @@
 			}
 		}
 	</style>
-	<link rel="stylesheet" href="automation-monthly.css?v=20261125-support-detail-3">
+	<link rel="stylesheet" href="automation-monthly.css?v=20261223-november">
 </head>
 <body>
 	<main class="page">
@@ -622,17 +622,17 @@
 				<h1>VAT 自动化进程产品地图</h1>
 			</div>
 			<div class="report-meta">
-				<strong>2026 年 10 月通晒结果</strong>
-				<div>时间：2026-10-01 至 2026-10-31</div>
+				<strong>2026 年 11 月通晒结果</strong>
+				<div>时间：2026-11-01 至 2026-11-30</div>
 				<div>范围：VAT 类目，基础服务单</div>
 				<div>指标：资料审核通过数量</div>
 			</div>
 		</header>
 
-		<section class="monthly-overview" aria-label="10 月结果与 Q4 重点项目">
+		<section class="monthly-overview" aria-label="11 月结果与 Q4 重点项目">
 			<div class="month-total">
-				<span>10月审核通过基础服务单</span>
-				<strong>1,889</strong>
+				<span>11月审核通过基础服务单</span>
+				<strong>2,494</strong>
 				<small>当前展示的 15 条 VAT 国家线合计</small>
 			</div>
 			<div class="priority-section">
@@ -658,7 +658,7 @@
 			<div class="band-head">
 				<div>
 					<h2>国家线自动化矩阵</h2>
-					<p>按 2026 年 10 月审核通过的 VAT 基础服务单数量排序。</p>
+					<p>按 2026 年 11 月审核通过的 VAT 基础服务单数量排序。</p>
 				</div>
 				<div class="legend" aria-label="状态图例">
 					<span class="pill auto">已自动化</span>
@@ -673,7 +673,7 @@
 					<thead>
 						<tr>
 							<th>排名 / 国家线</th>
-							<th>10月审核通过量</th>
+							<th>11月审核通过量</th>
 							<th>资料制作</th>
 							<th>注册递交</th>
 							<th>税号录入</th>
@@ -806,6 +806,25 @@
 				</table>
 			</div>
 			<script>
+				const novemberVatCounts = {
+					PL: 644, GB: 520, DE: 483, FR: 285, ES: 154, CZ: 141,
+					IT: 84, SA: 59, NL: 56, UAE: 41, MX: 17, IE: 7, AT: 1, JPN: 1, SWE: 1
+				};
+				const vatRows = [...document.querySelectorAll("table:not(.efficiency-table) tbody tr")];
+				const maxNovemberVatCount = Math.max(...Object.values(novemberVatCounts));
+				vatRows.forEach((row) => {
+					const code = row.querySelector(".country-title small")?.textContent.trim();
+					const count = novemberVatCounts[code] ?? 0;
+					row.querySelector(".volume strong").textContent = count.toLocaleString("zh-CN");
+					row.querySelector(".volume i").style.setProperty("--w", `${count ? Math.max(1, Math.round(count / maxNovemberVatCount * 100)) : 0}%`);
+					row.dataset.auditCount = count;
+				});
+				vatRows.sort((left, right) => Number(right.dataset.auditCount) - Number(left.dataset.auditCount));
+				vatRows.forEach((row, index) => {
+					const title = row.querySelector(".country-title");
+					title.childNodes[0].textContent = `${index + 1}. ${title.childNodes[0].textContent.replace(/^\d+\.\s*/, "")}`;
+					title.closest("tbody").appendChild(row);
+				});
 				const vatEfficiencyByCountry = {
 					"德国": "<strong>德国 VAT：30 单/人天（≈16.2分钟/单）</strong>技术：王洋兵<br>交付：Claire（Danielle负责）",
 					"法国": "<strong>法国 VAT：35 单/人天（≈14分钟/单）</strong>技术：李剑锋<br>交付：Haley（Lux负责）"
@@ -857,8 +876,19 @@
 			</div>
 		</section>
 	</main>
-	<script src="automation-map-progress.js?v=20261125-support-detail-3"></script>
-	<script src="automation-rate-support.js?v=20261125-support-detail-3"></script>
+	<script>
+		document.querySelectorAll(".note").forEach((note) => {
+			note.innerHTML = note.innerHTML
+				.replaceAll("2026-10-01", "2026-11-01")
+				.replaceAll("2026-10-31", "2026-11-30")
+				.replaceAll("未含斯洛伐克 1 单；", "")
+				.replaceAll("统计更新于 2026-11-04", "统计更新于 2026-12-23")
+				.replaceAll("10 月通晒快照", "11 月通晒快照")
+				.replaceAll("现状对比十月，十月对比九月", "现状对比十月，十一月对比十月");
+		});
+	</script>
+	<script src="automation-map-progress.js?v=20261223-november"></script>
+	<script src="automation-rate-support.js?v=20261223-november"></script>
 	<script src="automation-map-frame.js"></script>
 </body>
 </html>
